@@ -1,0 +1,3 @@
+# Tests that fail because of a bug that is already filed.
+# Each entry: match (text found in the test name), key (Jira key), note.
+known: []

@@ -1,2 +1,3 @@
-# off-peak
-QA automation for an EV depot platform: Bruno, Locust, Grafana, Maestro, Jenkins, Xray
+# Off-Peak
+
+Release confidence for EV charging software. Work in progress.
