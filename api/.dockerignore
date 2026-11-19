@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+bugs.env
+README.md

@@ -1,0 +1,13 @@
+services:
+  api:
+    build: ./api
+    env_file: api/bugs.env
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    networks:
+      - offpeak
+
+networks:
+  offpeak:
+    name: offpeak
