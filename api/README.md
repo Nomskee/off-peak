@@ -42,6 +42,7 @@ The API listens on http://localhost:8000. Interactive docs are at http://localho
 | POST | `/api/v1/schedules` | Create a charging schedule (dispatcher role only). Returns 201. |
 | GET  | `/api/v1/schedules/{id}` | A stored schedule (404 if unknown). |
 | GET  | `/api/v1/summary/daily?vehicle_id=...&date=YYYY-MM-DD&tz=America/Toronto` | Energy, cost and peak power for one local day. |
+| GET  | `/api/v1/ui-config` | Settings the dashboard reads after login. |
 
 ### Creating a schedule
 

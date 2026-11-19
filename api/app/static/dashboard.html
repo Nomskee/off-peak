@@ -3,16 +3,531 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Off-Peak Dashboard</title>
+  <title>Off-Peak · Ottawa Depot</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f6f7f9; color: #1d2330; }
-    main { text-align: center; padding: 16px; }
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #1d2330;
+      --muted: #5b6475;
+      --border: #dde2ea;
+      --accent: #0f7b6c;
+      --accent-soft: #e3f3f0;
+      --error-bg: #fdecec;
+      --error-text: #a3201d;
+      --off-peak: #2e8b57;
+      --mid-peak: #d89b1c;
+      --on-peak: #c8413b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 { margin: 0; font-size: 20px; }
+    header h1 span { color: var(--accent); }
+    .header-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    main { max-width: 1100px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+    section.card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      min-width: 0;
+    }
+    section.card h2 { margin: 0 0 12px; font-size: 17px; }
+    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 13px; color: var(--muted); }
+    input, select {
+      font: inherit;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, button:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    button {
+      font: inherit;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+    }
+    button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    button:disabled { opacity: .6; cursor: default; }
+    .error {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid #f3c1bf;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; font-size: 13px; }
+    td.num, th.num { text-align: right; }
+    .soc { display: flex; align-items: center; gap: 8px; min-width: 150px; }
+    .soc-track { flex: 1; height: 8px; background: #e8ebf0; border-radius: 4px; overflow: hidden; }
+    .soc-fill { height: 100%; background: var(--accent); }
+    .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; background: var(--accent-soft); color: var(--accent); }
+    .period { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; color: #fff; }
+    .period.off_peak { background: var(--off-peak); }
+    .period.mid_peak { background: var(--mid-peak); }
+    .period.on_peak { background: var(--on-peak); }
+    .chart-box { position: relative; height: 300px; margin: 12px 0; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
+    .stat { background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; }
+    .stat .label { font-size: 12px; color: var(--muted); }
+    .stat .value { font-size: 20px; font-weight: 600; }
+    .stack { display: grid; gap: 16px; min-width: 0; }
+    .user-info { font-size: 14px; }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
+  <header>
+    <h1>Off-Peak <span>·</span> Ottawa Depot</h1>
+    <div class="header-controls">
+      <div class="field">
+        <label for="tz-select">Time zone</label>
+        <select id="tz-select" data-testid="tz-select">
+          <option value="America/Toronto" selected>America/Toronto</option>
+          <option value="Asia/Dubai">Asia/Dubai</option>
+          <option value="Europe/London">Europe/London</option>
+          <option value="UTC">UTC</option>
+        </select>
+      </div>
+      <div id="session" class="row" hidden>
+        <span class="user-info" data-testid="user-info" id="user-info"></span>
+        <button type="button" class="secondary" id="logout-button" data-testid="logout-button">Log out</button>
+      </div>
+    </div>
+  </header>
+
   <main>
-    <h1>Off-Peak</h1>
-    <p>Dashboard coming in Stage 3</p>
+    <!-- 2. Login -->
+    <section class="card" id="login-card" data-testid="login-card" aria-labelledby="login-title">
+      <h2 id="login-title">Log in</h2>
+      <form id="login-form" class="row" data-testid="login-form" novalidate>
+        <div class="field">
+          <label for="login-username">Username</label>
+          <input id="login-username" name="username" autocomplete="username" data-testid="login-username" required>
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" data-testid="login-password" required>
+        </div>
+        <button type="submit" id="login-submit" data-testid="login-submit">Log in</button>
+      </form>
+      <div class="error" id="login-error" data-testid="login-error" role="alert" hidden></div>
+    </section>
+
+    <div id="app" class="stack" hidden>
+        <!-- 3. Vehicles -->
+        <section class="card" aria-labelledby="vehicles-title">
+          <h2 id="vehicles-title">Vehicles</h2>
+          <div class="table-wrap">
+            <table data-testid="vehicles-table">
+              <thead>
+                <tr><th>Name</th><th>Type</th><th class="num">Battery (kWh)</th><th>State of charge</th><th>Status</th></tr>
+              </thead>
+              <tbody id="vehicles-body"></tbody>
+            </table>
+          </div>
+          <div class="error" id="vehicles-error" data-testid="vehicles-error" role="alert" hidden></div>
+        </section>
+
+        <!-- 4. Prices -->
+        <section class="card" aria-labelledby="prices-title">
+          <h2 id="prices-title">Prices</h2>
+          <div class="row">
+            <div class="field">
+              <label for="tariff-date">Date</label>
+              <input id="tariff-date" type="date" value="2026-11-17" data-testid="tariff-date">
+            </div>
+            <span class="muted" id="tariff-zone-note" data-testid="tariff-zone-note"></span>
+          </div>
+          <div class="chart-box">
+            <canvas id="tariff-chart" data-testid="tariff-chart" role="img" aria-label="Hourly electricity price chart"></canvas>
+          </div>
+          <div class="table-wrap">
+            <table data-testid="tariff-table">
+              <thead>
+                <tr><th id="tariff-local-head">Local start</th><th>UTC start</th><th>Period</th><th class="num">Price (¢/kWh)</th></tr>
+              </thead>
+              <tbody id="tariff-body"></tbody>
+            </table>
+          </div>
+          <div class="error" id="tariff-error" data-testid="tariff-error" role="alert" hidden></div>
+        </section>
+
+        <!-- 5. Plan -->
+        <section class="card" aria-labelledby="plan-title">
+          <h2 id="plan-title">Plan a charge</h2>
+          <form id="plan-form" class="row" data-testid="plan-form" novalidate>
+            <div class="field">
+              <label for="plan-vehicle">Vehicle</label>
+              <select id="plan-vehicle" data-testid="plan-vehicle"></select>
+            </div>
+            <div class="field">
+              <label for="plan-plug-in" id="plan-plug-in-label">Plug in</label>
+              <input id="plan-plug-in" type="datetime-local" value="2026-11-17T19:00" data-testid="plan-plug-in">
+            </div>
+            <div class="field">
+              <label for="plan-ready-by" id="plan-ready-by-label">Ready by</label>
+              <input id="plan-ready-by" type="datetime-local" value="2026-11-18T07:00" data-testid="plan-ready-by">
+            </div>
+            <div class="field">
+              <label for="plan-target-soc">Target SOC (%)</label>
+              <input id="plan-target-soc" type="number" min="1" max="100" value="90" data-testid="plan-target-soc">
+            </div>
+            <button type="submit" id="plan-submit" data-testid="plan-submit">Plan charge</button>
+          </form>
+          <div class="error" id="plan-error" data-testid="plan-error" role="alert" hidden></div>
+
+          <div id="plan-result" data-testid="plan-result" hidden>
+            <div class="stats">
+              <div class="stat"><div class="label">Window</div><div class="value"><span data-testid="plan-window-hours" id="plan-window-hours"></span> h</div></div>
+              <div class="stat"><div class="label">Off-peak</div><div class="value"><span data-testid="plan-off-peak-hours" id="plan-off-peak-hours"></span> h</div></div>
+              <div class="stat"><div class="label">Energy needed</div><div class="value"><span data-testid="plan-energy-needed" id="plan-energy-needed"></span> kWh</div></div>
+              <div class="stat"><div class="label">Total cost</div><div class="value">$<span data-testid="plan-total-cost" id="plan-total-cost"></span></div></div>
+            </div>
+            <div class="table-wrap">
+              <table data-testid="plan-slots-table">
+                <thead>
+                  <tr><th id="slot-start-head">Local start</th><th id="slot-end-head">Local end</th><th>Period</th><th class="num">kWh</th></tr>
+                </thead>
+                <tbody id="plan-slots-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+    </div>
   </main>
+
+  <script>
+    "use strict";
+
+    // ---------- state (token is kept in memory only) ----------
+    const state = {
+      accessToken: null,
+      refreshToken: null,
+      user: null,
+      uiConfig: { chart_utc: false },
+      vehicles: [],
+      chart: null,
+    };
+
+    const PERIODS = [
+      { key: "off_peak", label: "Off-peak", color: "#2e8b57" },
+      { key: "mid_peak", label: "Mid-peak", color: "#d89b1c" },
+      { key: "on_peak", label: "On-peak", color: "#c8413b" },
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const zone = () => $("tz-select").value;
+
+    // ---------- helpers ----------
+    function el(tag, attrs = {}, children = []) {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        if (k === "text") node.textContent = v;
+        else if (k === "class") node.className = v;
+        else if (k === "style") node.style.cssText = v;
+        else node.setAttribute(k, v);
+      }
+      for (const child of [].concat(children)) node.append(child);
+      return node;
+    }
+
+    // "2026-11-17T19:00:00-05:00" -> "2026-11-17 19:00 (America/Toronto)"
+    function fmtTime(iso, label) {
+      return `${iso.slice(0, 10)} ${iso.slice(11, 16)} (${label})`;
+    }
+
+    function hourOf(iso) {
+      return iso.slice(11, 16);
+    }
+
+    function showError(id, message) {
+      const box = $(id);
+      box.textContent = message;
+      box.hidden = !message;
+    }
+
+    function errorText(status, body) {
+      const detail = body && body.detail;
+      let text;
+      if (typeof detail === "string") text = detail;
+      else if (Array.isArray(detail)) text = detail.map((d) => `${(d.loc || []).slice(1).join(".")}: ${d.msg}`).join("; ");
+      else text = "Request failed";
+      return `${status}: ${text}`;
+    }
+
+    class ApiError extends Error {
+      constructor(status, body) {
+        super(errorText(status, body));
+        this.status = status;
+      }
+    }
+
+    async function request(method, path, body, withAuth = true) {
+      const headers = { Accept: "application/json" };
+      if (body !== undefined) headers["Content-Type"] = "application/json";
+      if (withAuth && state.accessToken) headers.Authorization = `Bearer ${state.accessToken}`;
+      const res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+      let data = null;
+      try { data = await res.json(); } catch (_) { /* empty body */ }
+      return { res, data };
+    }
+
+    // Calls the API; on a 401 tries the refresh token once, then retries.
+    async function api(method, path, body) {
+      let { res, data } = await request(method, path, body);
+      if (res.status === 401 && state.refreshToken) {
+        const refreshed = await request("POST", "/auth/refresh", { refresh_token: state.refreshToken }, false);
+        if (refreshed.res.ok) {
+          state.accessToken = refreshed.data.access_token;
+          state.refreshToken = refreshed.data.refresh_token;
+          ({ res, data } = await request(method, path, body));
+        }
+      }
+      if (!res.ok) throw new ApiError(res.status, data);
+      return data;
+    }
+
+    function parseJwt(token) {
+      const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      return JSON.parse(atob(payload));
+    }
+
+    // ---------- login ----------
+    $("login-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      showError("login-error", "");
+      $("login-submit").disabled = true;
+      try {
+        const { res, data } = await request("POST", "/auth/token", {
+          username: $("login-username").value,
+          password: $("login-password").value,
+        }, false);
+        if (!res.ok) throw new ApiError(res.status, data);
+        state.accessToken = data.access_token;
+        state.refreshToken = data.refresh_token;
+        const claims = parseJwt(data.access_token);
+        state.user = { username: claims.sub, role: claims.role };
+        $("login-password").value = "";
+        await enterApp();
+      } catch (err) {
+        showError("login-error", err.message);
+      } finally {
+        $("login-submit").disabled = false;
+      }
+    });
+
+    $("logout-button").addEventListener("click", () => {
+      state.accessToken = null;
+      state.refreshToken = null;
+      state.user = null;
+      if (state.chart) { state.chart.destroy(); state.chart = null; }
+      $("app").hidden = true;
+      $("session").hidden = true;
+      $("login-card").hidden = false;
+      $("plan-result").hidden = true;
+      ["plan-error", "tariff-error", "vehicles-error"].forEach((id) => showError(id, ""));
+      $("login-username").focus();
+    });
+
+    async function enterApp() {
+      $("user-info").textContent = `Signed in as ${state.user.username} (${state.user.role})`;
+      $("session").hidden = false;
+      $("login-card").hidden = true;
+      $("app").hidden = false;
+      try {
+        state.uiConfig = await api("GET", "/api/v1/ui-config");
+      } catch (_) {
+        state.uiConfig = { chart_utc: false };
+      }
+      updateZoneLabels();
+      await Promise.all([loadVehicles(), loadTariffs()]);
+    }
+
+    // ---------- vehicles ----------
+    async function loadVehicles() {
+      showError("vehicles-error", "");
+      try {
+        state.vehicles = await api("GET", "/api/v1/vehicles");
+      } catch (err) {
+        showError("vehicles-error", err.message);
+        return;
+      }
+      const body = $("vehicles-body");
+      body.replaceChildren(...state.vehicles.map((v) => el("tr", { "data-testid": `vehicle-row-${v.id}` }, [
+        el("td", { text: v.name }),
+        el("td", { text: v.type }),
+        el("td", { class: "num", text: String(v.battery_kwh) }),
+        el("td", {}, el("div", { class: "soc" }, [
+          el("div", {
+            class: "soc-track", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100",
+            "aria-valuenow": String(v.soc_pct), "aria-label": `${v.name} state of charge`,
+          }, el("div", { class: "soc-fill", style: `width:${v.soc_pct}%` })),
+          el("span", { "data-testid": `vehicle-soc-${v.id}`, text: `${v.soc_pct}%` }),
+        ])),
+        el("td", {}, el("span", { class: "badge", text: v.status })),
+      ])));
+
+      const select = $("plan-vehicle");
+      const previous = select.value;
+      select.replaceChildren(...state.vehicles.map((v) => el("option", { value: v.id, text: v.name })));
+      if (previous) select.value = previous;
+    }
+
+    // ---------- tariffs ----------
+    async function loadTariffs() {
+      showError("tariff-error", "");
+      const tz = zone();
+      const date = $("tariff-date").value;
+      if (!date) return;
+      let entries;
+      try {
+        entries = await api("GET", `/api/v1/tariffs?date=${encodeURIComponent(date)}&tz=${encodeURIComponent(tz)}`);
+      } catch (err) {
+        showError("tariff-error", err.message);
+        return;
+      }
+      renderTariffChart(entries, tz);
+      renderTariffTable(entries, tz);
+    }
+
+    function renderTariffChart(entries, tz) {
+      let labels = entries.map((e) => hourOf(e.start_local));
+      if (state.uiConfig.chart_utc) {
+        // PLANTED DEFECT: chart_utc — x-axis labels use the UTC hour while the axis title still names the local zone
+        labels = entries.map((e) => hourOf(e.start_utc));
+      }
+
+      const canvas = $("tariff-chart");
+      canvas.setAttribute("data-x-labels", JSON.stringify(labels));
+      canvas.setAttribute("data-x-title", `Hour (${tz})`);
+
+      const datasets = PERIODS.map((p) => ({
+        label: p.label,
+        data: entries.map((e) => (e.period === p.key ? e.price_cents_per_kwh : null)),
+        backgroundColor: p.color,
+        grouped: false,
+        borderRadius: 3,
+      }));
+
+      if (state.chart) state.chart.destroy();
+      state.chart = new Chart(canvas, {
+        type: "bar",
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: {
+            legend: { position: "top" },
+            tooltip: { callbacks: { title: (items) => `${items[0].label} (${tz})` } },
+          },
+          scales: {
+            x: { title: { display: true, text: `Hour (${tz})` } },
+            y: { beginAtZero: true, title: { display: true, text: "¢/kWh" } },
+          },
+        },
+      });
+    }
+
+    function renderTariffTable(entries, tz) {
+      $("tariff-body").replaceChildren(...entries.map((e, i) => el("tr", { "data-testid": `tariff-row-${i}` }, [
+        el("td", { text: fmtTime(e.start_local, tz) }),
+        el("td", { text: fmtTime(e.start_utc, "UTC") }),
+        el("td", {}, el("span", { class: `period ${e.period}`, text: e.period })),
+        el("td", { class: "num", text: e.price_cents_per_kwh.toFixed(1) }),
+      ])));
+    }
+
+    $("tariff-date").addEventListener("change", loadTariffs);
+
+    // ---------- plan ----------
+    $("plan-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      showError("plan-error", "");
+      $("plan-result").hidden = true;
+      $("plan-submit").disabled = true;
+      const tz = zone();
+      const withSeconds = (v) => (v && v.length === 16 ? `${v}:00` : v);
+      try {
+        const schedule = await api("POST", "/api/v1/schedules", {
+          vehicle_id: $("plan-vehicle").value,
+          plug_in_at: withSeconds($("plan-plug-in").value),
+          ready_by: withSeconds($("plan-ready-by").value),
+          tz,
+          target_soc_pct: Number($("plan-target-soc").value),
+        });
+        renderPlan(schedule);
+      } catch (err) {
+        showError("plan-error", err.message);
+      } finally {
+        $("plan-submit").disabled = false;
+      }
+    });
+
+    function renderPlan(s) {
+      $("plan-window-hours").textContent = s.window_hours.toFixed(2);
+      $("plan-off-peak-hours").textContent = s.off_peak_hours.toFixed(2);
+      $("plan-energy-needed").textContent = s.energy_needed_kwh.toFixed(1);
+      $("plan-total-cost").textContent = (s.total_cost_cents / 100).toFixed(2);
+      $("plan-slots-body").replaceChildren(...s.slots.map((slot, i) => el("tr", { "data-testid": `plan-slot-row-${i}` }, [
+        el("td", { text: fmtTime(slot.start_local, s.tz) }),
+        el("td", { text: fmtTime(slot.end_local, s.tz) }),
+        el("td", {}, el("span", { class: `period ${slot.period}`, text: slot.period })),
+        el("td", { class: "num", text: slot.kwh.toFixed(1) }),
+      ])));
+      $("plan-result").hidden = false;
+    }
+
+    // ---------- time zone ----------
+    function updateZoneLabels() {
+      const tz = zone();
+      $("tariff-zone-note").textContent = `Times shown in ${tz}`;
+      $("tariff-local-head").textContent = `Local start (${tz})`;
+      $("slot-start-head").textContent = `Local start (${tz})`;
+      $("slot-end-head").textContent = `Local end (${tz})`;
+      $("plan-plug-in-label").textContent = `Plug in (${tz})`;
+      $("plan-ready-by-label").textContent = `Ready by (${tz})`;
+    }
+
+    $("tz-select").addEventListener("change", () => {
+      updateZoneLabels();
+      $("plan-result").hidden = true; // the plan was made for the previous zone
+      showError("plan-error", "");
+      if (state.accessToken) loadTariffs();
+    });
+
+    updateZoneLabels();
+  </script>
 </body>
 </html>
