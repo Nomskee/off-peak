@@ -1,0 +1,24 @@
+info:
+  name: 04 Reversed window rejected
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/schedules"
+  body:
+    type: json
+    data: '{"vehicle_id": "bus-01", "plug_in_at": "2026-11-17T19:00:00", "ready_by": "2026-11-17T07:00:00", "tz": "America/Toronto", "target_soc_pct": 90}'
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: 'test("reversed window: status is 422", () => expect(res.getStatus()).to.equal(422));'
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

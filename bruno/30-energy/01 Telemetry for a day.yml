@@ -1,0 +1,46 @@
+info:
+  name: 01 Telemetry for a day
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/telemetry/bus-01?start=2026-11-10T00:00:00Z&end=2026-11-11T00:00:00Z"
+  params:
+    - name: start
+      value: 2026-11-10T00:00:00Z
+      type: query
+    - name: end
+      value: 2026-11-11T00:00:00Z
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const seen = new Set();
+        const pts = res.body.readings
+          .filter(r => (seen.has(r.timestamp) ? false : seen.add(r.timestamp)))
+          .map(r => ({ t: Date.parse(r.timestamp), p: r.power_kw }))
+          .sort((a, b) => a.t - b.t);
+        let kwh = 0;
+        for (let i = 1; i < pts.length; i++) {
+          kwh += ((pts[i - 1].p + pts[i].p) / 2) * ((pts[i].t - pts[i - 1].t) / 3600000);
+        }
+        bru.setVar("expectedKwh", kwh);
+    - type: tests
+      code: |-
+        test("telemetry: status is 200", () => expect(res.getStatus()).to.equal(200));
+        test("telemetry: timestamps are UTC", () => res.body.readings.forEach(r => expect(r.timestamp.endsWith("Z")).to.equal(true)));
+        test("telemetry: readings are in time order", () => {
+          const t = res.body.readings.map(r => Date.parse(r.timestamp));
+          t.slice(1).forEach((v, i) => expect(v).to.be.at.least(t[i]));
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

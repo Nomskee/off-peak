@@ -1,0 +1,29 @@
+info:
+  name: 05 Fall-back night
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/schedules"
+  body:
+    type: json
+    data: '{"vehicle_id": "bus-01", "plug_in_at": "2026-10-31T19:00:00", "ready_by": "2026-11-01T07:00:00", "tz": "America/Toronto", "target_soc_pct": 90}'
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("fall-back plan: 13-hour window", () => expect(res.body.window_hours).to.equal(13));
+        test("fall-back plan: no repeated slot times", () => {
+          const starts = res.body.slots.map(s => s.start_utc);
+          expect(new Set(starts).size).to.equal(starts.length);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

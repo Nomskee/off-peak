@@ -1,0 +1,21 @@
+info:
+  name: 02 Read the plan back
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/schedules/{{scheduleId}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: 'test("plan read: same id", () => expect(res.body.id).to.equal(bru.getVar("scheduleId")));'
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

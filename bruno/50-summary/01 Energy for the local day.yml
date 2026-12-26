@@ -1,0 +1,30 @@
+info:
+  name: 01 Energy for the local day
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/energy/bus-01?start=2026-11-10T05:00:00Z&end=2026-11-11T05:00:00Z"
+  params:
+    - name: start
+      value: 2026-11-10T05:00:00Z
+      type: query
+    - name: end
+      value: 2026-11-11T05:00:00Z
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setVar("localDayKwh", res.body.energy_kwh);
+    - type: tests
+      code: 'test("local-day energy: status is 200", () => expect(res.getStatus()).to.equal(200));'
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

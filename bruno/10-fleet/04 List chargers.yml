@@ -1,0 +1,23 @@
+info:
+  name: 04 List chargers
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/chargers"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("chargers: status is 200", () => expect(res.getStatus()).to.equal(200));
+        test("chargers: 6 in the depot", () => expect(res.body.length).to.equal(6));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

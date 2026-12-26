@@ -1,0 +1,24 @@
+info:
+  name: 02 Get one vehicle
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/vehicles/bus-01"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("vehicle: is bus-01 with a 350 kWh battery", () => {
+          expect(res.body.id).to.equal("bus-01");
+          expect(res.body.battery_kwh).to.equal(350);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

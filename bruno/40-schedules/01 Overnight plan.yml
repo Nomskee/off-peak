@@ -1,0 +1,33 @@
+info:
+  name: 01 Overnight plan
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/schedules"
+  body:
+    type: json
+    data: '{"vehicle_id": "bus-01", "plug_in_at": "2026-11-17T19:00:00", "ready_by": "2026-11-18T07:00:00", "tz": "America/Toronto", "target_soc_pct": 90}'
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setVar("scheduleId", res.body.id);
+    - type: tests
+      code: |-
+        test("plan: status is 201", () => expect(res.getStatus()).to.equal(201));
+        test("plan: 12-hour window", () => expect(res.body.window_hours).to.equal(12));
+        test("plan: whole window is off-peak", () => expect(res.body.off_peak_hours).to.equal(12));
+        test("plan: cost equals the sum of its slots", () => {
+          const sum = res.body.slots.reduce((a, s) => a + s.kwh * s.price_cents_per_kwh, 0);
+          expect(Math.abs(sum - res.body.total_cost_cents)).to.be.below(0.5);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

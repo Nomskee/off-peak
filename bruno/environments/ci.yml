@@ -1,0 +1,17 @@
+name: ci
+variables:
+  - name: baseUrl
+    value: http://offpeak-api-ci:8000
+    description: ""
+  - name: dispatcherUser
+    value: dispatcher
+    description: ""
+  - name: dispatcherPass
+    value: dispatcher123
+    description: ""
+  - name: viewerUser
+    value: viewer
+    description: ""
+  - name: viewerPass
+    value: viewer123
+    description: ""
