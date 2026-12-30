@@ -1,0 +1,28 @@
+info:
+  name: 01 Login for time edges
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/token"
+  body:
+    type: json
+    data: '{"username": "{{dispatcherUser}}", "password": "{{dispatcherPass}}"}'
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        let hasRow = false;
+        try { hasRow = bru.runner.iterationData.has("case_id"); } catch (e) {}
+        if (!hasRow) { try { bru.runner.skipRequest(); } catch (e) {} }
+    - type: after-response
+      code: bru.setVar("token", res.body.access_token);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,43 @@
+info:
+  name: 02 Time-edge plan
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/schedules"
+  body:
+    type: json
+    data: '{"vehicle_id": "bus-01", "plug_in_at": "{{plug_in_at}}", "ready_by": "{{ready_by}}", "tz": "{{tz}}", "target_soc_pct": 90}'
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        let hasRow = false;
+        try { hasRow = bru.runner.iterationData.has("case_id"); } catch (e) {}
+        if (!hasRow) { try { bru.runner.skipRequest(); } catch (e) {} }
+    - type: tests
+      code: |-
+        const row = bru.runner.iterationData;
+        const id = row.get("case_id");
+        const want = Number(row.get("expected_status"));
+        test(`${id}: status ${want}`, () => expect(res.getStatus()).to.equal(want));
+        if (want === 201) {
+          test(`${id}: window hours`, () =>
+            expect(res.body.window_hours).to.equal(Number(row.get("expected_window_hours"))));
+          test(`${id}: off-peak hours`, () =>
+            expect(res.body.off_peak_hours).to.equal(Number(row.get("expected_off_peak_hours"))));
+          test(`${id}: no repeated slot times`, () => {
+            const s = res.body.slots.map(x => x.start_utc);
+            expect(new Set(s).size).to.equal(s.length);
+          });
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

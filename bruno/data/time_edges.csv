@@ -1,0 +1,44 @@
+case_id,family,description,tz,plug_in_at,ready_by,expected_status,expected_window_hours,expected_off_peak_hours
+DST-TOR-01,dst,Overnight across fall-back,America/Toronto,2026-10-31T19:00:00,2026-11-01T07:00:00,201,13.00,13.00
+DST-TOR-02,dst,Starts inside the repeated hour of fall-back,America/Toronto,2026-11-01T01:30:00,2026-11-01T07:00:00,201,6.50,6.50
+DST-TOR-03,dst,Noon to noon across fall-back,America/Toronto,2026-10-31T12:00:00,2026-11-01T12:00:00,201,25.00,25.00
+DST-TOR-04,dst,Overnight across spring-forward,America/Toronto,2027-03-13T19:00:00,2027-03-14T07:00:00,201,11.00,11.00
+DST-TOR-05,dst,Starts inside the missing hour of spring-forward,America/Toronto,2027-03-14T02:30:00,2027-03-14T07:00:00,422,,
+DST-TOR-06,dst,Noon to noon across spring-forward,America/Toronto,2027-03-13T12:00:00,2027-03-14T12:00:00,201,23.00,23.00
+DST-TOR-07,dst,Overnight across fall-back,America/Toronto,2027-11-06T19:00:00,2027-11-07T07:00:00,201,13.00,13.00
+DST-TOR-08,dst,Starts inside the repeated hour of fall-back,America/Toronto,2027-11-07T01:30:00,2027-11-07T07:00:00,201,6.50,6.50
+DST-TOR-09,dst,Noon to noon across fall-back,America/Toronto,2027-11-06T12:00:00,2027-11-07T12:00:00,201,25.00,25.00
+DST-TOR-10,dst,Overnight across spring-forward,America/Toronto,2028-03-11T19:00:00,2028-03-12T07:00:00,201,11.00,11.00
+DST-TOR-11,dst,Starts inside the missing hour of spring-forward,America/Toronto,2028-03-12T02:30:00,2028-03-12T07:00:00,422,,
+DST-TOR-12,dst,Noon to noon across spring-forward,America/Toronto,2028-03-11T12:00:00,2028-03-12T12:00:00,201,23.00,23.00
+DST-LON-01,dst,Overnight across fall-back,Europe/London,2026-10-24T19:00:00,2026-10-25T07:00:00,201,13.00,13.00
+DST-LON-02,dst,Starts inside the repeated hour of fall-back,Europe/London,2026-10-25T01:30:00,2026-10-25T07:00:00,201,6.50,6.50
+DST-LON-03,dst,Noon to noon across fall-back,Europe/London,2026-10-24T12:00:00,2026-10-25T12:00:00,201,25.00,25.00
+DST-LON-04,dst,Overnight across spring-forward,Europe/London,2027-03-27T19:00:00,2027-03-28T07:00:00,201,11.00,11.00
+DST-LON-05,dst,Starts inside the missing hour of spring-forward,Europe/London,2027-03-28T01:30:00,2027-03-28T07:00:00,422,,
+DST-LON-06,dst,Noon to noon across spring-forward,Europe/London,2027-03-27T12:00:00,2027-03-28T12:00:00,201,23.00,23.00
+DST-LON-07,dst,Overnight across fall-back,Europe/London,2027-10-30T19:00:00,2027-10-31T07:00:00,201,13.00,13.00
+DST-LON-08,dst,Starts inside the repeated hour of fall-back,Europe/London,2027-10-31T01:30:00,2027-10-31T07:00:00,201,6.50,6.50
+DST-LON-09,dst,Noon to noon across fall-back,Europe/London,2027-10-30T12:00:00,2027-10-31T12:00:00,201,25.00,25.00
+DST-LON-10,dst,Overnight across spring-forward,Europe/London,2028-03-25T19:00:00,2028-03-26T07:00:00,201,11.00,11.00
+DST-LON-11,dst,Starts inside the missing hour of spring-forward,Europe/London,2028-03-26T01:30:00,2028-03-26T07:00:00,422,,
+DST-LON-12,dst,Noon to noon across spring-forward,Europe/London,2028-03-25T12:00:00,2028-03-26T12:00:00,201,23.00,23.00
+TOU-01,tou,off_peak to on_peak at 07:00,America/Toronto,2026-10-06T06:30:00,2026-10-06T07:30:00,201,1.00,0.50
+TOU-02,tou,on_peak to mid_peak at 11:00,America/Toronto,2026-10-06T10:30:00,2026-10-06T11:30:00,201,1.00,0.00
+TOU-03,tou,mid_peak to on_peak at 17:00,America/Toronto,2026-10-06T16:30:00,2026-10-06T17:30:00,201,1.00,0.00
+TOU-04,tou,on_peak to off_peak at 19:00,America/Toronto,2026-10-06T18:30:00,2026-10-06T19:30:00,201,1.00,0.50
+TOU-05,tou,One minute each side of 19:00,America/Toronto,2026-10-06T18:59:00,2026-10-06T19:01:00,201,0.03,0.02
+HOL-01,holiday,Saturday daytime,America/Toronto,2026-10-10T07:00:00,2026-10-10T19:00:00,201,12.00,12.00
+HOL-02,holiday,Christmas Day daytime,America/Toronto,2026-12-25T07:00:00,2026-12-25T19:00:00,201,12.00,12.00
+HOL-03,holiday,New Year's Eve overnight,America/Toronto,2026-12-31T19:00:00,2027-01-01T07:00:00,201,12.00,12.00
+HOL-04,holiday,24 hours into the 2027-02-15 holiday,America/Toronto,2027-02-14T19:00:00,2027-02-15T19:00:00,201,24.00,24.00
+HOL-05,holiday,New Year's Day daytime,America/Toronto,2027-01-01T07:00:00,2027-01-01T19:00:00,201,12.00,12.00
+ZONE-DXB-01,zone,Night of the Toronto fall-back; no change here,Asia/Dubai,2026-10-31T19:00:00,2026-11-01T07:00:00,201,12.00,12.00
+ZONE-KOL-01,zone,Night of the Toronto fall-back; no change here,Asia/Kolkata,2026-10-31T19:00:00,2026-11-01T07:00:00,201,12.00,12.00
+ZONE-UTC-01,zone,Night of the Toronto fall-back; no change here,UTC,2026-10-31T19:00:00,2026-11-01T07:00:00,201,12.00,12.00
+ZONE-DXB-02,zone,Weekday daytime on the local clock,Asia/Dubai,2026-10-06T09:00:00,2026-10-06T15:00:00,201,6.00,0.00
+ZONE-KOL-02,zone,Weekday daytime on the local clock,Asia/Kolkata,2026-10-06T09:00:00,2026-10-06T15:00:00,201,6.00,0.00
+CAL-01,calendar,Overnight into the leap day,America/Toronto,2028-02-28T19:00:00,2028-02-29T07:00:00,201,12.00,12.00
+CAL-02,calendar,Overnight out of the leap day,America/Toronto,2028-02-29T19:00:00,2028-03-01T07:00:00,201,12.00,12.00
+VAL-01,validation,49 hours is over the 48-hour limit,America/Toronto,2026-10-06T07:00:00,2026-10-08T08:00:00,422,,
+VAL-02,validation,Reversed: ends before it starts,America/Toronto,2026-10-06T19:00:00,2026-10-06T07:00:00,422,,

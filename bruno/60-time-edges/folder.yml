@@ -1,0 +1,7 @@
+info:
+  name: 60-time-edges
+  type: folder
+  seq: 8
+
+request:
+  auth: inherit

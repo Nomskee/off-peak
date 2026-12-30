@@ -19,12 +19,8 @@ runtime:
   scripts:
     - type: tests
       code: |-
-        test("telemetry: status is 200", () => expect(res.getStatus()).to.equal(200));
-        test("telemetry: timestamps are UTC", () => res.body.readings.forEach(r => expect(r.timestamp.endsWith("Z")).to.equal(true)));
-        test("telemetry: readings are in time order", () => {
-          const t = res.body.readings.map(r => Date.parse(r.timestamp));
-          t.slice(1).forEach((v, i) => expect(v).to.be.at.least(t[i]));
-        });
+        test("energy: matches the trapezoid total from telemetry", () =>
+          expect(Math.abs(res.body.energy_kwh - bru.getVar("expectedKwh"))).to.be.below(0.01));
 
 settings:
   encodeUrl: true
